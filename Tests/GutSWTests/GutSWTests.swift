@@ -2,6 +2,19 @@ import XCTest
 @testable import GutSW
 
 final class GutSWTests: XCTestCase {
+    func testGutResultMapFlatMapAndGetOrElse() {
+        let base: GutResult<Int> = .ok(10)
+        let chained = base
+            .map { $0 + 5 }
+            .flatMap { value -> GutResult<String> in
+                value > 10 ? .ok("v=\(value)") : .err(GutError(code: "TOO_SMALL", message: "small"))
+            }
+        XCTAssertEqual(chained.getOrNull(), "v=15")
+
+        let failed: GutResult<Int> = .err(GutError(code: "BAD", message: "bad"))
+        XCTAssertEqual(failed.getOrElse { _ in 42 }, 42)
+    }
+
     func testUrlValidatorAcceptsHttpsAndRejectsHttp() {
         let ok = UrlValidator.validateHttps("https://api.example.com/v1/health")
         XCTAssertTrue(ok.isOk)
