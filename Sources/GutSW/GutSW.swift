@@ -39,6 +39,20 @@ public enum GutResult<T: Sendable>: Sendable {
         case .err(let error): return .err(error)
         }
     }
+
+    public func flatMap<R: Sendable>(_ transform: (T) -> GutResult<R>) -> GutResult<R> {
+        switch self {
+        case .ok(let value): return transform(value)
+        case .err(let error): return .err(error)
+        }
+    }
+
+    public func getOrElse(_ onError: (GutError) -> T) -> T {
+        switch self {
+        case .ok(let value): return value
+        case .err(let error): return onError(error)
+        }
+    }
 }
 
 public enum UrlValidator {
